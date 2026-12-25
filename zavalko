@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VENOM: Ultimate Edition (Музыка, Громкость и Сохранения)</title>
+<style>
+:root {
+--bg-dark: #060609;
+--panel-bg: rgba(16, 17, 24, 0.94);
+--venom-white: #f8f9fa;
+--accent-purple: #8b5cf6;
+--accent-red: #ef4444;
+--accent-green: #10b981;
+--accent-gold: #f59e0b;
+--text-muted: #9ca3af;
+}
+
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+user-select: none;
+}
+
+@media (pointer: fine) {
+body, button, select, input, .venom-wrapper, .upgrade-item, .snack-target, .skin-card {
+cursor: none !important;
+}
+}
+
+body {
+background-color: var(--bg-dark);
+color: var(--venom-white);
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+overflow-x: hidden;
+background-image: radial-gradient(circle at 50% 25%, #1d102b 0%, #060609 75%);
+position: relative;
+}
+
+#symbiote-cursor {
+position: fixed;
+top: 0;
+left: 0;
+width: 24px;
+height: 24px;
+pointer-events: none;
+z-index: 9999;
+transform: translate(-50%, -50%);
+display: none;
+}
+
+@media (pointer: fine) {
+#symbiote-cursor { display: block; }
+}
+
+.cursor-core {
+width: 100%;
+height: 100%;
+border-radius: 50%;
+background: radial-gradient(circle, #ffffff 15%, var(--accent-purple) 55%, #09090d 90%);
+box-shadow: 0 0 14px var(--accent-purple), 0 0 28px rgba(139, 92, 246, 0.7);
+transition: transform 0.08s ease-out, background 0.2s, box-shadow 0.2s;
+}
+
+#symbiote-cursor.clicking .cursor-core { transform: scale(0.65); }
+
+.cursor-trail {
+position: fixed;
+width: 10px;
+height: 10px;
+border-radius: 50%;
+pointer-events: none;
+z-index: 9998;
+transform: translate(-50%, -50%);
+animation: fadeTrail 0.45s ease-out forwards;
+}
+
+@keyframes fadeTrail {
+0% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
+100% { opacity: 0; transform: translate(-50%, -50%) scale(0.1); }
+}
+
+#bg-canvas {
+position: fixed;
+inset: 0;
+pointer-events: none;
+z-index: 0;
+}
+
+#screen-flash {
+position: fixed;
+inset: 0;
+background: white;
+opacity: 0;
+pointer-events: none;
+z-index: 9000;
+transition: opacity 0.35s ease-out;
+}
+
+#pause-overlay {
+position: fixed;
+inset: 0;
+background: rgba(5, 5, 10, 0.84);
+backdrop-filter: blur(8px);
+z-index: 8500;
+display: none;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+text-align: center;
+padding: 20px;
+}
+
+#pause-overlay.active { display: flex; }
+
+.pause-box {
+background: #13141f;
+border: 2px solid var(--accent-purple);
+border-radius: 24px;
+padding: 32px 40px;
+box-shadow: 0 0 50px rgba(139, 92, 246, 0.45);
+max-width: 420px;
+width: 100%;
+}
+
+.resume-btn {
+background: linear-gradient(90deg, var(--accent-purple), #6d28d9);
+color: white;
+border: none;
+padding: 14px 28px;
+border-radius: 12px;
+font-size: 1.05rem;
+font-weight: 900;
+margin-top: 20px;
+width: 100%;
+transition: 0.2s;
+box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+}
+
+.resume-btn:hover { transform: scale(1.04); }
+
+#achievement-toast {
+position: fixed;
+bottom: 24px;
+left: 50%;
+transform: translate(-50%, 140px);
+background: linear-gradient(135deg, #1e1b2e, #11121a);
+border: 2px solid var(--accent-gold);
+border-radius: 16px;
+padding: 14px 22px;
+display: flex;
+align-items: center;
+gap: 14px;
+box-shadow: 0 10px 35px rgba(0, 0, 0, 0.9), 0 0 25px rgba(245, 158, 11, 0.4);
+z-index: 9500;
+transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+pointer-events: none;
+}
+
+#achievement-toast.show { transform: translate(-50%, 0); }
+
+header {
+background: rgba(14, 15, 22, 0.95);
+backdrop-filter: blur(8px);
+border-bottom: 2px solid #262837;
+padding: 12px 20px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 10px;
+position: relative;
+z-index: 8600;
+}
+
+.logo {
+font-size: 1.35rem;
+font-weight: 900;
+letter-spacing: 1.5px;
+text-transform: uppercase;
+text-shadow: 0 0 15px rgba(139, 92, 246, 0.85);
+}
+
+.header-stats {
+display: flex;
+align-items: center;
+gap: 10px;
+flex-wrap: wrap;
+}
+
+.gene-badge {
+background: rgba(245, 158, 11, 0.16);
+border: 1px solid var(--accent-gold);
+color: #fcd34d;
+padding: 5px 12px;
+border-radius: 20px;
+font-weight: 800;
+font-size: 0.85rem;
+box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+}
+
+.controls {
+display: flex;
+align-items: center;
+gap: 7px;
+flex-wrap: wrap;
+}
+
+.btn-small, .music-select {
+background: #1f2230;
+border: 1px solid #374151;
+color: white;
+padding: 6px 11px;
+border-radius: 8px;
+font-weight: bold;
+font-size: 0.82rem;
+transition: 0.2s;
+outline: none;
+}
+
+.btn-small:hover, .music-select:hover {
+background: var(--accent-purple);
+border-color: var(--accent-purple);
+box-shadow: 0 0 12px rgba(139, 92, 246, 0.6);
+}
+
+.music-select option {
+background: #181a24;
+color: white;
+}
+
+.volume-box {
+display: flex;
+align-items: center;
+gap: 6px;
+background: #1f2230;
+border: 1px solid #374151;
+padding: 5px 10px;
+border-radius: 8px;
+font-size: 0.82rem;
+font-weight: bold;
+}
+
+.volume-slider {
+width: 75px;
+accent-color: var(--accent-purple);
+height: 5px;
+}
+
+.btn-pause-active {
+background: var(--accent-gold) !important;
+border-color: var(--accent-gold) !important;
+color: #090a0f !important;
+}
+
+.main-layout {
+display: grid;
+grid-template-columns: 1.05fr 1.15fr;
+gap: 20px;
+max-width: 1280px;
+width: 100%;
+margin: 18px auto;
+padding: 0 20px;
+flex: 1;
+position: relative;
+z-index: 5;
+}
+
+@media (max-width: 920px) {
+.main-layout { grid-template-columns: 1fr; }
+}
+
+.arena-card {
+background: var(--panel-bg);
+border: 2px solid #222433;
+border-radius: 20px;
+padding: 22px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: space-between;
+position: relative;
+overflow: hidden;
+box-shadow: 0 15px 40px rgba(0,0,0,0.85);
+transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.arena-card.rage-active {
+border-color: var(--accent-red);
+box-shadow: 0 0 40px rgba(239, 68, 68, 0.55), inset 0 0 30px rgba(239, 68, 68, 0.2);
+animation: pulseRage 0.8s infinite alternate;
+}
+
+@keyframes pulseRage {
+from { box-shadow: 0 0 30px rgba(239, 68, 68, 0.45); }
+to { box-shadow: 0 0 55px rgba(239, 68, 68, 0.8); }
+}
+
+.arena-card.boss-active {
+border-color: #dc2626;
+background: radial-gradient(circle at 50% 45%, #2b0910 0%, #111218 75%);
+}
+
+.shake { animation: shakeAnim 0.18s cubic-bezier(.36,.07,.19,.97) both; }
+
+@keyframes shakeAnim {
+10%, 90% { transform: translate3d(-2px, 1px, 0); }
+20%, 80% { transform: translate3d(3px, -2px, 0); }
+30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
+40%, 60% { transform: translate3d(4px, -1px, 0); }
+}
+
+.score-box { text-align: center; z-index: 2; }
+
+.biomass-count {
+font-size: 2.6rem;
+font-weight: 900;
+color: var(--venom-white);
+text-shadow: 0 0 18px rgba(139, 92, 246, 0.5);
+}
+
+.sub-stats {
+color: var(--text-muted);
+font-size: 0.95rem;
+margin-top: 4px;
+}
+
+.badges-row {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: 8px;
+margin-top: 8px;
+}
+
+.stage-badge {
+background: rgba(139, 92, 246, 0.2);
+border: 1px solid var(--accent-purple);
+color: #c4b5fd;
+padding: 4px 12px;
+border-radius: 20px;
+font-size: 0.82rem;
+font-weight: bold;
+}
+
+.skin-bonus-badge {
+background: rgba(16, 185, 129, 0.18);
+border: 1px solid var(--accent-green);
+color: #6ee7b7;
+padding: 4px 12px;
+border-radius: 20px;
+font-size: 0.82rem;
+font-weight: bold;
+}
+
+.boss-hud {
+width: 100%;
+background: rgba(220, 38, 38, 0.18);
+border: 1px solid #ef4444;
+border-radius: 14px;
+padding: 12px 16px;
+margin-top: 12px;
+display: none;
+z-index: 3;
+box-shadow: 0 0 20px rgba(220, 38, 38, 0.25);
+}
+
+.boss-header {
+display: flex;
+justify-content: space-between;
+font-weight: 900;
+font-size: 1rem;
+margin-bottom: 6px;
+color: #fca5a5;
+}
+
+.boss-hp-bg {
+width: 100%;
+height: 16px;
+background: #270a0e;
+border-radius: 8px;
+overflow: hidden;
+border: 1px solid #7f1d1d;
+}
+
+.boss-hp-fill {
+height: 100%;
+width: 100%;
+background: linear-gradient(90deg, #dc2626, #f87171);
+transition: width 0.1s;
+}
+
+.venom-wrapper {
+position: relative;
+width: 250px;
+height: 255px;
+display: flex;
+align-items: center;
+justify-content: center;
+margin: 8px 0;
+z-index: 2;
+}
+
+.venom-aura {
+position: absolute;
+width: 215px;
+height: 215px;
+border-radius: 50%;
+background: radial-gradient(circle, rgba(139, 92, 246, 0.35) 0%, rgba(139, 92, 246, 0) 70%);
+animation: breatheAura 2.4s infinite ease-in-out;
+pointer-events: none;
+}
+
+@keyframes breatheAura {
+0%, 100% { transform: scale(0.95); opacity: 0.7; }
+50% { transform: scale(1.18); opacity: 1; }
+}
+
+.venom-orb {
+width: 220px;
+height: 225px;
+transition: transform 0.08s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s;
+filter: drop-shadow(0 0 22px rgba(139, 92, 246, 0.55));
+z-index: 2;
+}
+
+.venom-wrapper:active .venom-orb,
+.venom-wrapper:active .boss-avatar { transform: scale(0.89); }
+
+.boss-avatar {
+font-size: 7.5rem;
+display: none;
+filter: drop-shadow(0 0 28px rgba(239, 68, 68, 0.9));
+transition: transform 0.07s;
+z-index: 2;
+}
+
+.shockwave {
+position: absolute;
+width: 20px;
+height: 20px;
+border-radius: 50%;
+border: 3px solid rgba(167, 139, 250, 0.85);
+pointer-events: none;
+transform: translate(-50%, -50%);
+animation: rippleExpand 0.55s ease-out forwards;
+z-index: 6;
+}
+
+@keyframes rippleExpand {
+0% { width: 15px; height: 15px; opacity: 1; border-width: 4px; }
+100% { width: 170px; height: 170px; opacity: 0; border-width: 1px; }
+}
+
+.slime-drop {
+position: absolute;
+width: 9px;
+height: 9px;
+border-radius: 50%;
+pointer-events: none;
+z-index: 7;
+animation: splatter 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes splatter {
+0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+100% { transform: translate(var(--dx), var(--dy)) scale(0.1); opacity: 0; }
+}
+
+.quote-bubble {
+background: rgba(255, 255, 255, 0.06);
+border: 1px solid rgba(255, 255, 255, 0.12);
+padding: 10px 16px;
+border-radius: 14px;
+font-style: italic;
+color: #e5e7eb;
+text-align: center;
+min-height: 44px;
+display: flex;
+align-items: center;
+justify-content: center;
+width: 100%;
+z-index: 2;
+font-size: 0.95rem;
+}
+
+.rage-container { width: 100%; margin-top: 12px; z-index: 2; }
+
+.rage-label {
+display: flex;
+justify-content: space-between;
+font-size: 0.85rem;
+margin-bottom: 5px;
+font-weight: bold;
+}
+
+.rage-bar-bg {
+width: 100%;
+height: 11px;
+background: #1f2230;
+border-radius: 10px;
+overflow: hidden;
+}
+
+.rage-bar-fill {
+height: 100%;
+width: 0%;
+background: linear-gradient(90deg, var(--accent-purple), var(--accent-red));
+transition: width 0.15s;
+}
+
+.floating-text {
+position: absolute;
+font-weight: 900;
+font-size: 1.35rem;
+pointer-events: none;
+animation: floatUp 0.85s ease-out forwards;
+z-index: 10;
+text-shadow: 0 2px 8px rgba(0,0,0,0.95);
+}
+
+@keyframes floatUp {
+0% { opacity: 1; transform: translateY(0) scale(1); }
+100% { opacity: 0; transform: translateY(-90px) scale(1.3); }
+}
+
+.snack-target {
+position: absolute;
+font-size: 2.6rem;
+z-index: 15;
+animation: bounceSnack 0.6s infinite alternate;
+filter: drop-shadow(0 0 15px gold);
+}
+
+@keyframes bounceSnack {
+from { transform: scale(1) rotate(-8deg); }
+to { transform: scale(1.2) rotate(8deg); }
+}
+
+.shop-card {
+background: var(--panel-bg);
+border: 2px solid #222433;
+border-radius: 20px;
+padding: 20px;
+display: flex;
+flex-direction: column;
+max-height: 680px;
+box-shadow: 0 15px 40px rgba(0,0,0,0.85);
+}
+
+.tabs-bar {
+display: grid;
+grid-template-columns: repeat(5, 1fr);
+gap: 6px;
+margin-bottom: 14px;
+}
+
+@media (max-width: 560px) {
+.tabs-bar { grid-template-columns: repeat(3, 1fr); }
+}
+
+.tab-btn {
+background: #181a24;
+border: 1px solid #2e3244;
+color: var(--text-muted);
+padding: 9px 4px;
+border-radius: 10px;
+font-weight: 800;
+font-size: 0.82rem;
+transition: 0.2s;
+text-align: center;
+}
+
+.tab-btn.active {
+background: var(--accent-purple);
+border-color: var(--accent-purple);
+color: white;
+box-shadow: 0 0 15px rgba(139, 92, 246, 0.45);
+}
+
+.tab-btn.prestige-ready {
+border-color: var(--accent-gold);
+color: #fcd34d;
+box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+}
+
+.tab-content {
+overflow-y: auto;
+display: flex;
+flex-direction: column;
+gap: 10px;
+padding-right: 4px;
+flex: 1;
+}
+
+.buy-max-btn {
+background: linear-gradient(90deg, #8b5cf6, #6d28d9);
+color: white;
+border: 1px solid #a78bfa;
+padding: 11px 16px;
+border-radius: 12px;
+font-weight: 900;
+font-size: 0.92rem;
+letter-spacing: 0.5px;
+transition: 0.2s;
+text-align: center;
+margin-bottom: 2px;
+box-shadow: 0 4px 15px rgba(139, 92, 246, 0.35);
+}
+
+.buy-max-btn:hover:not(:disabled) {
+transform: translateY(-1px);
+box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+}
+
+.buy-max-btn:disabled {
+background: #222534;
+border-color: #2f3346;
+color: #6b7280;
+box-shadow: none;
+}
+
+.upgrade-item {
+background: #181a24;
+border: 1px solid #2a2d3d;
+border-radius: 14px;
+padding: 12px 14px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+transition: 0.2s;
+}
+
+.upgrade-item:hover:not(.locked) {
+border-color: var(--accent-purple);
+background: #1f2230;
+transform: translateX(3px);
+box-shadow: 0 0 12px rgba(139, 92, 246, 0.2);
+}
+
+.upgrade-item.locked { opacity: 0.48; }
+
+.upg-info { display: flex; align-items: center; gap: 12px; }
+
+.upg-icon {
+font-size: 1.9rem;
+width: 44px;
+height: 44px;
+background: rgba(255,255,255,0.05);
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+}
+
+.upg-name { font-weight: bold; font-size: 0.96rem; }
+.upg-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+.upg-right { text-align: right; min-width: 96px; }
+.upg-cost { font-weight: 800; color: #c4b5fd; font-size: 0.92rem; }
+.upg-lvl { font-size: 0.8rem; color: var(--accent-green); margin-top: 3px; font-weight: bold; }
+
+.boss-card {
+background: #181a24;
+border: 1px solid #3f1d24;
+border-radius: 14px;
+padding: 14px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 10px;
+}
+
+.boss-card.defeated { border-color: var(--accent-green); opacity: 0.82; }
+
+.fight-btn {
+background: var(--accent-red);
+color: white;
+border: none;
+padding: 9px 15px;
+border-radius: 10px;
+font-weight: 800;
+transition: 0.2s;
+white-space: nowrap;
+}
+
+.fight-btn:hover:not(:disabled) {
+background: #dc2626;
+transform: scale(1.05);
+box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
+}
+
+.fight-btn:disabled { background: #374151; color: #9ca3af; }
+
+.skin-card {
+background: #181a24;
+border: 2px solid #2a2d3d;
+border-radius: 14px;
+padding: 14px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 12px;
+transition: 0.2s;
+}
+
+.skin-card.equipped {
+border-color: var(--accent-purple);
+background: #1f1c2e;
+box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+}
+
+.skin-card.secret-skin {
+border-color: rgba(245, 158, 11, 0.5);
+background: linear-gradient(135deg, #1b1615, #14121c);
+}
+
+.skin-card.locked-skin { opacity: 0.55; }
+
+.skin-preview {
+width: 46px;
+height: 46px;
+border-radius: 50%;
+border: 2px solid rgba(255,255,255,0.25);
+flex-shrink: 0;
+}
+
+.skin-bonus-tag {
+display: inline-block;
+margin-top: 5px;
+background: rgba(16, 185, 129, 0.15);
+border: 1px solid rgba(16, 185, 129, 0.5);
+color: #6ee7b7;
+font-size: 0.78rem;
+font-weight: 700;
+padding: 2px 8px;
+border-radius: 8px;
+}
+
+.skin-btn {
+background: var(--accent-purple);
+color: white;
+border: none;
+padding: 8px 14px;
+border-radius: 10px;
+font-weight: 800;
+font-size: 0.85rem;
+white-space: nowrap;
+}
+
+.skin-btn.equipped-btn { background: var(--accent-green); color: #052e16; }
+.skin-btn:disabled { background: #2e3244; color: #9ca3af; }
+
+.ach-card {
+background: #181a24;
+border: 1px solid #2a2d3d;
+border-radius: 14px;
+padding: 12px 14px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+opacity: 0.45;
+transition: 0.25s;
+}
+
+.ach-card.unlocked {
+opacity: 1;
+border-color: var(--accent-gold);
+background: linear-gradient(135deg, #1f1c18, #181a24);
+box-shadow: 0 0 12px rgba(245, 158, 11, 0.2);
+}
+
+.prestige-box {
+background: linear-gradient(145deg, #1b1726, #14121c);
+border: 2px solid var(--accent-gold);
+border-radius: 16px;
+padding: 20px;
+text-align: center;
+}
+
+.prestige-btn {
+background: linear-gradient(90deg, #f59e0b, #d97706);
+color: #090a0f;
+border: none;
+padding: 14px 24px;
+border-radius: 12px;
+font-size: 1.05rem;
+font-weight: 900;
+margin-top: 16px;
+width: 100%;
+transition: 0.2s;
+}
+
+.prestige-btn:hover:not(:disabled) {
+transform: scale(1.03);
+box-shadow: 0 0 22px rgba(245, 158, 11, 0.6);
+}
+
+.prestige-btn:disabled { background: #2e3244; color: #6b7280; }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div id="screen-flash"></div>
+
+<!-- Экран паузы -->
+<div id="pause-overlay">
+<div class="pause-box">
+<div style="font-size: 3.2rem; margin-bottom: 10px;">⏸️🕷️</div>
+<h2 style="font-size: 1.6rem; letter-spacing: 1px; margin-bottom: 8px;">ИГРА НА ПАУЗЕ</h2>
+<p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.45;">
+Симбиот дремлет. Таймер босса, шкала ярости и добыча биомассы приостановлены.
+</p>
+<button class="resume-btn" id="resume-overlay-btn">▶️ ПРОДОЛЖИТЬ ОХОТУ</button>
+</div>
+</div>
+
+<div id="achievement-toast">
+<div style="font-size: 2.2rem;" id="toast-icon">🏆</div>
+<div>
+<div style="font-size: 0.78rem; color: #fcd34d; font-weight: 800; text-transform: uppercase;">Достижение разблокировано!</div>
+<div style="font-size: 1.05rem; font-weight: 900; color: white;" id="toast-title">Название ачивки</div>
+</div>
+</div>
+
+<div id="symbiote-cursor"><div class="cursor-core" id="cursor-core"></div></div>
+
+<header>
+<div class="logo">🕷️ WE ARE VENOM</div>
+<div class="header-stats">
+<div class="gene-badge" id="genes-header" title="Каждый Ген Налла даёт +50% ко всему доходу">
+👑 Гены Налла: 0 (+0%)
+</div>
+<div class="controls">
+<select class="music-select" id="music-select" title="Выбор фоновой музыки">
+<option value="none">🎵 Музыка: ВЫКЛ</option>
+<option value="dark_synth">🎵 Тёмный симбиоз</option>
+<option value="carnage_beat">🎵 Охота на Карнажа</option>
+<option value="knull_abyss">🎵 Бездна Налла</option>
+<option value="ny_midnight">🎵 Полночный Нью-Йорк</option>
+<option value="antivenom_pulse">🎵 Ярость Анти-Венома</option>
+<option value="toxin_acid">🎵 Токсичный шторм</option>
+<option value="klyntar_temple">🎵 Храм Клинтара</option>
+<option value="final_boss">🎵 Финальная битва</option>
+</select>
+
+<div class="volume-box" title="Общая громкость музыки и звуков">
+<span id="vol-icon">🔊</span>
+<input type="range" id="volume-slider" class="volume-slider" min="0" max="100" value="70">
+<span id="vol-text" style="min-width: 34px; text-align: right;">70%</span>
+</div>
+
+<button class="btn-small" id="pause-btn" title="Пауза (Пробел)">⏸ Пауза</button>
+<button class="btn-small" id="export-btn" title="Скачать сохранение в файл">💾 Экспорт</button>
+<button class="btn-small" id="import-btn" title="Загрузить сохранение из файла">📂 Импорт</button>
+<input type="file" id="import-file-input" accept=".json" style="display: none;">
+<button class="btn-small" id="reset-btn">🔄 Сброс</button>
+</div>
+</div>
+</header>
+
+<div class="main-layout">
+<!-- Левая колонка: Арена -->
+<div class="arena-card" id="arena">
+<div class="score-box">
+<div class="biomass-count"><span id="biomass-display">0</span> 🧬</div>
+<div class="sub-stats">
+Клик: <strong id="cpc-display">1</strong> 🧬 | Авто: <strong id="cps-display">0</strong> 🧬/сек
+</div>
+<div class="badges-row">
+<div class="stage-badge" id="stage-display">Стадия 1: Слизь из космоса</div>
+<div class="skin-bonus-badge" id="skin-bonus-display">🎭 +10% к авто-доходу</div>
+</div>
+</div>
+
+<!-- Панель босса -->
+<div class="boss-hud" id="boss-hud">
+<div class="boss-header">
+<span id="boss-hud-name">⚔️ БОСС: КАРНАЖ</span>
+<span id="boss-hud-timer">⏳ 20.0с</span>
+</div>
+<div class="boss-hp-bg">
+<div class="boss-hp-fill" id="boss-hp-fill"></div>
+</div>
+<div style="text-align: center; font-size: 0.85rem; margin-top: 5px; color: #fecaca;">
+HP: <strong id="boss-hp-text">0 / 0</strong> (Кликай по врагу, чтобы атаковать!)
+</div>
+</div>
+
+<div class="venom-wrapper" id="venom-btn" title="Кликай!">
+<div class="venom-aura" id="venom-aura"></div>
+<svg class="venom-orb" id="venom-svg" viewBox="0 0 240 245" xmlns="http://w3.org">
+<defs>
+<radialGradient id="symbioteGrad" cx="40%" cy="35%" r="65%">
+<stop offset="0%" id="grad-stop-1" stop-color="#2b2d3c"/>
+<stop offset="55%" id="grad-stop-2" stop-color="#0d0e14"/>
+<stop offset="100%" id="grad-stop-3" stop-color="#030305"/>
+</radialGradient>
+</defs>
+<g id="knull-crown" style="display: none;">
+<polygon points="75,32 85,6 105,24 120,2 135,24 155,6 165,32" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+<circle cx="120" cy="18" r="3.5" fill="#dc2626"/>
+</g>
+<path class="symbiote-tentacle" d="M45,85 Q10,45 35,25 Q55,50 75,60 Z" fill="#0d0e14"/>
+<path class="symbiote-tentacle" d="M195,85 Q230,45 205,25 Q185,50 165,60 Z" fill="#0d0e14"/>
+<path class="symbiote-tentacle" d="M35,145 Q5,160 25,185 Q50,170 65,160 Z" fill="#0d0e14"/>
+<path class="symbiote-tentacle" d="M205,145 Q235,160 215,185 Q190,170 175,160 Z" fill="#0d0e14"/>
+<path id="symbiote-head" d="M120,27 C178,27 212,73 206,135 C200,193 164,227 120,227 C76,227 40,193 34,135 C28,73 62,27 120,27 Z" fill="url(#symbioteGrad)" stroke="#1f2233" stroke-width="3"/>
+<path id="symbiote-eye-l" d="M55,100 C68,77 98,89 106,117 C88,123 64,119 55,100 Z" fill="#ffffff"/>
+<path id="symbiote-eye-r" d="M185,100 C172,77 142,89 134,117 C152,123 176,119 185,100 Z" fill="#ffffff"/>
+<path id="symbiote-mouth" d="M54,141 Q120,177 186,141 Q172,207 120,209 Q68,207 54,141 Z" fill="#3a0812"/>
+<polygon points="64,146 72,168 80,150" fill="#f8f9fa"/>
+<polygon points="84,152 93,177 102,156" fill="#f8f9fa"/>
+<polygon points="106,157 114,180 120,158" fill="#f8f9fa"/>
+<polygon points="120,158 126,180 134,157" fill="#f8f9fa"/>
+<polygon points="138,156 147,177 156,152" fill="#f8f9fa"/>
+<polygon points="160,150 168,168 176,146" fill="#f8f9fa"/>
+<path id="symbiote-tongue" d="M105,180 Q120,240 148,223 Q132,203 130,179 Z" fill="#e11d48"/>
+</svg>
+<div class="boss-avatar" id="boss-avatar">👹</div>
+</div>
+
+<div class="quote-bubble" id="quote-text">«Мы — Веном! Накорми нас!»</div>
+
+<div class="rage-container">
+<div class="rage-label">
+<span id="rage-status">🔥 ЯРОСТЬ СИМБИОТА (Кликай быстрее!)</span>
+<span id="rage-percent">0%</span>
+</div>
+<div class="rage-bar-bg">
+<div class="rage-bar-fill" id="rage-fill"></div>
+</div>
+</div>
+</div>
+
+<!-- Правая колонка: 5 Вкладок -->
+<div class="shop-card">
+<div class="tabs-bar">
+<button class="tab-btn active" data-tab="upgrades">🧬 Мутации</button>
+<button class="tab-btn" data-tab="bosses">⚔️ Боссы</button>
+<button class="tab-btn" data-tab="skins">🎭 Скины</button>
+<button class="tab-btn" data-tab="achievements" id="ach-tab-btn">🏆 Ачивки</button>
+<button class="tab-btn" data-tab="prestige" id="prestige-tab-btn">👑 Престиж</button>
+</div>
+
+<div class="tab-content" id="tab-upgrades"></div>
+<div class="tab-content" id="tab-bosses" style="display: none;"></div>
+<div class="tab-content" id="tab-skins" style="display: none;"></div>
+<div class="tab-content" id="tab-achievements" style="display: none;"></div>
+<div class="tab-content" id="tab-prestige" style="display: none;"></div>
+</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+const PRESTIGE_REQ = 100000;
+const SAVE_KEY = 'venom_ultimate_save_v5';
+let isPaused = false;
+
+/* Аудио-движок с регулятором громкости и 8 треками */
+let masterVolume = 0.70;
+let currentMusicTrack = 'none';
+let musicInterval = null;
+let musicStep = 0;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+const musicTracks = {
+dark_synth: {
+tempo: 260, wave: 'sawtooth', filterFreq: 420, baseGain: 0.08,
+notes: [65.41, 65.41, 77.78, 65.41, 98.00, 87.31, 77.78, 58.27]
+},
+carnage_beat: {
+tempo: 165, wave: 'square', filterFreq: 680, baseGain: 0.055,
+notes: [110.00, 130.81, 164.81, 110.00, 174.61, 164.81, 146.83, 130.81]
+},
+knull_abyss: {
+tempo: 520, wave: 'triangle', filterFreq: 320, baseGain: 0.11,
+notes: [55.00, 82.41, 65.41, 98.00, 49.00, 73.42, 61.74, 82.41]
+},
+ny_midnight: {
+tempo: 220, wave: 'triangle', filterFreq: 560, baseGain: 0.09,
+notes: [146.83, 174.61, 220.00, 196.00, 174.61, 146.83, 130.81, 146.83]
+},
+antivenom_pulse: {
+tempo: 190, wave: 'sine', filterFreq: 750, baseGain: 0.11,
+notes: [196.00, 246.94, 293.66, 392.00, 293.66, 246.94, 220.00, 196.00]
+},
+toxin_acid: {
+tempo: 145, wave: 'sawtooth', filterFreq: 880, baseGain: 0.055,
+notes: [82.41, 82.41, 164.81, 98.00, 110.00, 82.41, 123.47, 73.42]
+},
+klyntar_temple: {
+tempo: 410, wave: 'sine', filterFreq: 480, baseGain: 0.10,
+notes: [110.00, 164.81, 196.00, 246.94, 220.00, 164.81, 146.83, 130.81]
+},
+final_boss: {
+tempo: 150, wave: 'sawtooth', filterFreq: 620, baseGain: 0.065,
+notes: [73.42, 73.42, 87.31, 73.42, 110.00, 103.83, 87.31, 65.41]
+}
+};
+
+function playMusicStep() {
+if (isPaused || currentMusicTrack === 'none' || masterVolume <= 0) return;
+if (audioCtx.state === 'suspended') audioCtx.resume();
+
+const track = musicTracks[currentMusicTrack];
+if (!track) return;
+
+const freq = track.notes[musicStep % track.notes.length];
+musicStep++;
+
+const now = audioCtx.currentTime;
+const osc = audioCtx.createOscillator();
+const filter = audioCtx.createBiquadFilter();
+const gain = audioCtx.createGain();
+
+osc.type = track.wave;
+osc.frequency.setValueAtTime(freq, now);
+
+filter.type = 'lowpass';
+filter.frequency.setValueAtTime(track.filterFreq, now);
+
+const duration = (track.tempo / 1000) * 0.92;
+const peakGain = track.baseGain * masterVolume;
+
+gain.gain.setValueAtTime(0.0005, now);
+gain.gain.linearRampToValueAtTime(Math.max(0.001, peakGain), now + 0.03);
+gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
+
+osc.connect(filter);
+filter.connect(gain);
+gain.connect(audioCtx.destination);
+
+osc.start(now);
+osc.stop(now + duration);
+}
+
+function setMusicTrack(trackId) {
+currentMusicTrack = trackId;
+clearInterval(musicInterval);
+musicStep = 0;
+
+if (trackId !== 'none' && musicTracks[trackId]) {
+if (audioCtx.state === 'suspended') audioCtx.resume();
+playMusicStep();
+musicInterval = setInterval(playMusicStep, musicTracks[trackId].tempo);
+}
+}
+
+function playSound(type) {
+if (masterVolume <= 0 || isPaused) return;
+if (audioCtx.state === 'suspended') audioCtx.resume();
+
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+
+const now = audioCtx.currentTime;
+if (type === 'click') {
+osc.type = 'sawtooth';
+osc.frequency.setValueAtTime(110, now);
+osc.frequency.exponentialRampToValueAtTime(45, now + 0.08);
+gain.gain.setValueAtTime(0.18 * masterVolume, now);
+gain.gain.exponentialRampToValueAtTime(0.005, now + 0.08);
+osc.start(now);
+osc.stop(now + 0.08);
+} else if (type === 'hit') {
+osc.type = 'square';
+osc.frequency.setValueAtTime(160, now);
+osc.frequency.exponentialRampToValueAtTime(55, now + 0.1);
+gain.gain.setValueAtTime(0.22 * masterVolume, now);
+gain.gain.exponentialRampToValueAtTime(0.005, now + 0.1);
+osc.start(now);
+osc.stop(now + 0.1);
+} else if (type === 'buy') {
+osc.type = 'triangle';
+osc.frequency.setValueAtTime(240, now);
+osc.frequency.exponentialRampToValueAtTime(540, now + 0.15);
+gain.gain.setValueAtTime(0.24 * masterVolume, now);
+gain.gain.exponentialRampToValueAtTime(0.005, now + 0.15);
+osc.start(now);
+osc.stop(now + 0.15);
+} else if (type === 'victory') {
+osc.type = 'sine';
+osc.frequency.setValueAtTime(330, now);
+osc.frequency.setValueAtTime(440, now + 0.1);
+osc.frequency.setValueAtTime(660, now + 0.2);
+gain.gain.setValueAtTime(0.28 * masterVolume, now);
+gain.gain.exponentialRampToValueAtTime(0.005, now + 0.45);
+osc.start(now);
+osc.stop(now + 0.45);
+}
+}
+
+/* Регулятор громкости */
+const volSlider = document.getElementById('volume-slider');
+const volText = document.getElementById('vol-text');
+const volIcon = document.getElementById('vol-icon');
+
+volSlider.addEventListener('input', (e) => {
+const val = parseInt(e.target.value, 10);
+masterVolume = val / 100;
+volText.textContent = `${val}%`;
+if (val === 0) volIcon.textContent = '🔇';
+else if (val < 45) volIcon.textContent = '🔉';
+else volIcon.textContent = '🔊';
+});
+
+/* Пауза */
+function togglePause() {
+isPaused = !isPaused;
+const overlay = document.getElementById('pause-overlay');
+const pauseBtn = document.getElementById('pause-btn');
+
+if (isPaused) {
+overlay.classList.add('active');
+pauseBtn.textContent = '▶️ Продолжить';
+pauseBtn.classList.add('btn-pause-active');
+} else {
+overlay.classList.remove('active');
+pauseBtn.textContent = '⏸ Пауза';
+pauseBtn.classList.remove('btn-pause-active');
+}
+}
+
+document.getElementById('pause-btn').addEventListener('click', togglePause);
+document.getElementById('resume-overlay-btn').addEventListener('click', togglePause);
+
+document.addEventListener('keydown', (e) => {
+if (e.code === 'Space' || e.code === 'KeyP') {
+if (document.activeElement.tagName !== 'SELECT' && document.activeElement.tagName !== 'INPUT') {
+e.preventDefault();
+togglePause();
+}
+}
+});
+
+document.getElementById('music-select').addEventListener('change', (e) => {
+setMusicTrack(e.target.value);
+});
+
+/* Скины */
+const skinsConfig = {
+venom: {
+id: 'venom',
+name: 'Веном (Классика)',
+unlockType: 'rebirth',
+reqVal: 0,
+desc: 'Оригинальный чёрный симбиот.',
+bonusText: '+10% к авто-доходу (CPS)',
+bonusType: 'cps',
+bonusVal: 0.10,
+previewBg: 'radial-gradient(circle at 35% 35%, #2b2d3c, #030305)',
+stop1: '#2b2d3c', stop2: '#0d0e14', stop3: '#030305',
+tentacle: '#0d0e14', stroke: '#1f2233',
+eye: '#ffffff', mouth: '#3a0812', tongue: '#e11d48',
+accent: '#8b5cf6', splat: ['#8b5cf6', '#c4b5fd', '#1f2937']
+},
+antivenom: {
+id: 'antivenom',
+name: 'Анти-Веном',
+unlockType: 'rebirth',
+reqVal: 1,
+desc: 'Белоснежный симбиот. Открывается после 1-го перерождения.',
+bonusText: '+45% к скорости накопления Ярости',
+bonusType: 'rage',
+bonusVal: 0.45,
+previewBg: 'radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1)',
+stop1: '#ffffff', stop2: '#e2e8f0', stop3: '#94a3b8',
+tentacle: '#e2e8f0', stroke: '#cbd5e1',
+eye: '#09090b', mouth: '#1e1b4b', tongue: '#38bdf8',
+accent: '#38bdf8', splat: ['#ffffff', '#38bdf8', '#cbd5e1']
+},
+carnage: {
+id: 'carnage',
+name: 'Карнаж (Carnage)',
+unlockType: 'rebirth',
+reqVal: 3,
+desc: 'Кроваво-алый безумный симбиот. Открывается после 3-х перерождений.',
+bonusText: '+30% к урону по боссам',
+bonusType: 'boss',
+bonusVal: 0.30,
+previewBg: 'radial-gradient(circle at 35% 35%, #ef4444, #450a0a)',
+stop1: '#ef4444', stop2: '#991b1b', stop3: '#2b0505',
+tentacle: '#7f1d1d', stroke: '#450a0a',
+eye: '#ffffff', mouth: '#1c0404', tongue: '#fca5a5',
+accent: '#ef4444', splat: ['#ef4444', '#f87171', '#7f1d1d']
+},
+toxin: {
+id: 'toxin',
+name: 'Токсин (Toxin)',
+unlockType: 'rebirth',
+reqVal: 5,
+desc: 'Ало-чёрный симбиот. Открывается после 5-ти перерождений.',
+bonusText: '+25% ко всей биомассе (Клик и Авто)',
+bonusType: 'all',
+bonusVal: 0.25,
+previewBg: 'linear-gradient(180deg, #dc2626 45%, #09090b 85%)',
+stop1: '#dc2626', stop2: '#450a0a', stop3: '#09090b',
+tentacle: '#18181b', stroke: '#7f1d1d',
+eye: '#4ade80', mouth: '#270505', tongue: '#22c55e',
+accent: '#22c55e', splat: ['#22c55e', '#dc2626', '#18181b']
+},
+king_in_black: {
+id: 'king_in_black',
+name: '👑 Король в чёрном (Секрет)',
+unlockType: 'boss',
+reqVal: 'knull',
+secret: true,
+desc: 'Облик древнего бога симбиотов с золотой короной. Награда за победу над Наллом!',
+bonusText: '+60% ко всей биомассе и +40% к урону по боссам',
+bonusType: 'knull_god',
+bonusVal: 0.60,
+previewBg: 'radial-gradient(circle at 35% 35%, #f59e0b, #450a0a 55%, #030305)',
+stop1: '#27272a', stop2: '#09090b', stop3: '#000000',
+tentacle: '#09090b', stroke: '#f59e0b',
+eye: '#f59e0b', mouth: '#450a0a', tongue: '#fbbf24',
+accent: '#f59e0b', splat: ['#f59e0b', '#dc2626', '#fef08a']
+}
+};
+
+const achievementsList = [
+{ id: 'first_bite', icon: '🦷', name: 'Первый укус', desc: 'Сделай 10 кликов по симбиоту.', check: s => s.totalClicks >= 10 },
+{ id: 'click_master', icon: '⚡', name: 'Бешеные когти', desc: 'Сделай 500 кликов.', check: s => s.totalClicks >= 500 },
+{ id: 'snack_lover', icon: '🍫', name: 'Сладкоежка', desc: 'Поймай 5 бонусных шоколадок или мозгов.', check: s => s.snacksEaten >= 5 },
+{ id: 'biomass_10k', icon: '🧬', name: 'Растущий организм', desc: 'Накопи 10 000 суммарной биомассы.', check: s => s.totalBiomass >= 10000 },
+{ id: 'mercs_slayer', icon: '🪖', name: 'Охотник на охотников', desc: 'Победи Отряд Фонда Жизни.', check: s => s.defeatedBosses.includes('mercs') },
+{ id: 'riot_slayer', icon: '⚔️', name: 'Сильнее Райота', desc: 'Победи симбиота Райота.', check: s => s.defeatedBosses.includes('riot') },
+{ id: 'carnage_slayer', icon: '🩸', name: 'Подавление резни', desc: 'Победи Карнажа в бою.', check: s => s.defeatedBosses.includes('carnage') },
+{ id: 'first_rebirth', icon: '👑', name: 'Перерождение', desc: 'Соверши 1-е перерождение (Престиж).', check: s => s.rebirthCount >= 1 },
+{ id: 'skin_collector', icon: '🎭', name: 'Многоликий симбиот', desc: 'Соверши 3 перерождения и открой скин Карнажа.', check: s => s.rebirthCount >= 3 },
+{ id: 'god_killer', icon: '🌑', name: 'Убийца Богов', desc: 'Победи Налла и открой секретный скин Короля в чёрном.', check: s => s.defeatedBosses.includes('knull') }
+];
+
+let state = {
+biomass: 0,
+totalBiomass: 0,
+totalClicks: 0,
+snacksEaten: 0,
+knullGenes: 0,
+rebirthCount: 0,
+currentSkin: 'venom',
+unlockedAchievements: [],
+cpc: 1,
+cps: 0,
+rage: 0,
+rageMode: false,
+activeTab: 'upgrades',
+defeatedBosses: [],activeBoss: null,
+upgrades: [
+{ id: 'fangs', name: 'Острые клыки', icon: '🦷', desc: '+1 биомассы за клик', baseCost: 15, costMult: 1.45, level: 0, type: 'cpc', power: 1 },
+{ id: 'chocolate', name: 'Запас шоколада', icon: '🍫', desc: '+2 биомассы в секунду', baseCost: 50, costMult: 1.5, level: 0, type: 'cps', power: 2 },
+{ id: 'tentacles', name: 'Теневые щупальца', icon: '🐙', desc: '+6 биомассы за клик', baseCost: 220, costMult: 1.55, level: 0, type: 'cpc', power: 6 },
+{ id: 'eddie', name: 'Симбиоз с Эдди Броком', icon: '🧥', desc: '+15 биомассы в секунду', baseCost: 650, costMult: 1.6, level: 0, type: 'cps', power: 15 },
+{ id: 'brains', name: 'Ночная охота', icon: '🧠', desc: '+35 биомассы за клик', baseCost: 2200, costMult: 1.65, level: 0, type: 'cpc', power: 35 },
+{ id: 'sonic', name: 'Звуковой щит', icon: '🔊', desc: '+90 биомассы в секунду', baseCost: 7000, costMult: 1.7, level: 0, type: 'cps', power: 90 },
+{ id: 'symbiote_storm', name: 'Шторм симбиотов', icon: '🌪️', desc: '+220 за клик и +220/сек', baseCost: 24000, costMult: 1.8, level: 0, type: 'both', power: 220 },
+{ id: 'abyss', name: 'Бездна Клинтара', icon: '🌑', desc: '+850 биомассы в секунду', baseCost: 85000, costMult: 1.9, level: 0, type: 'cps', power: 850 }
+]};
+const bossesList = [
+{ id: 'mercs', name: 'Отряд Фонда Жизни', icon: '🪖', reqTotal: 150, hp: 180, reward: 350, desc: 'Вооружённые наёмники со звуковыми гранатами.' },
+{ id: 'shriek', name: 'Крикунья (Шрик)', icon: '🔊', reqTotal: 1500, hp: 1400, reward: 2800, desc: 'Мутант, управляющий разрушительными звуковыми волнами.' },
+{ id: 'riot', name: 'Райот (Riot)', icon: '⚔️', reqTotal: 8000, hp: 8500, reward: 18000, desc: 'Серебристый симбиот-гигант, превращающий руки в клинки.' },
+{ id: 'carnage', name: 'Карнаж (Carnage)', icon: '🩸', reqTotal: 35000, hp: 42000, reward: 90000, desc: 'Кровавый безумный потомок Венома. Максимальная ярость!' },
+{ id: 'knull', name: 'Налл — Король в чёрном', icon: '👑', reqTotal: 150000, hp: 220000, reward: 500000, desc: 'Древний создатель всех симбиотов с некромечом. Открывает секретный скин!' }
+];
+const quotes = [
+'«Глаза, лёгкие, поджелудочная... Столько вкусняшек, а времени так мало!»',
+'«Мы — Веном!»',
+'«Шоколад или мозги? Давай и то, и другое!»',
+'«Карнаж? Красный нам никогда не нравился!»',
+'«Эдди, жми быстрее, враги наступают!»'
+];
+const stages = [
+{ min: 0, title: 'Стадия 1: Слизь из космоса' },
+{ min: 300, title: 'Стадия 2: Ночной охотник' },
+{ min: 2500, title: 'Стадия 3: Смертоносный защитник' },
+{ min: 15000, title: 'Стадия 4: Покоритель симбиотов' },
+{ min: 80000, title: 'Стадия 5: Король в чёрном' }
+];
+function getActiveSkin() { return skinsConfig[state.currentSkin] || skinsConfig.venom; }
+function isSkinUnlocked(skin) {
+if (skin.unlockType === 'rebirth') return state.rebirthCount >= skin.reqVal;
+if (skin.unlockType === 'boss') return state.defeatedBosses.includes(skin.reqVal);
+return false;
+}
+function applySkin(skinId) {
+const skin = skinsConfig[skinId] || skinsConfig.venom;
+state.currentSkin = skin.id;
+document.getElementById('grad-stop-1').setAttribute('stop-color', skin.stop1);
+document.getElementById('grad-stop-2').setAttribute('stop-color', skin.stop2);
+document.getElementById('grad-stop-3').setAttribute('stop-color', skin.stop3);
+document.querySelectorAll('.symbiote-tentacle').forEach(t => t.setAttribute('fill', skin.tentacle));
+document.getElementById('symbiote-head').setAttribute('stroke', skin.stroke);
+document.getElementById('symbiote-eye-l').setAttribute('fill', skin.eye);
+document.getElementById('symbiote-eye-r').setAttribute('fill', skin.eye);
+document.getElementById('symbiote-mouth').setAttribute('fill', skin.mouth);
+document.getElementById('symbiote-tongue').setAttribute('fill', skin.tongue);
+document.getElementById('knull-crown').style.display = skin.id === 'king_in_black' ? 'block' : 'none';
+const venomSvg = document.getElementById('venom-svg');
+venomSvg.style.filter = drop-shadow(0 0 22px \${skin.accent});
+const aura = document.getElementById('venom-aura');
+aura.style.background = radial-gradient(circle, \({skin.accent}55 0\%, transparent 70\%); const cursorCore = document.getElementById('cursor-core'); cursorCore.style.background = radial-gradient(circle, #ffffff 15\%, \){skin.accent} 60%, #09090d 95%);
+cursorCore.style.boxShadow = 0 0 14px skin.accent, 0 0 28px {skin.accent};
+document.getElementById('skin-bonus-display').textContent = 🎭 \({skin.bonusText}; recalcStats(); updateUI(); } let toastTimeout = null; function showAchievementToast(ach) { const toast = document.getElementById('achievement-toast'); document.getElementById('toast-icon').textContent = ach.icon; document.getElementById('toast-title').textContent = ach.name; toast.classList.add('show'); clearTimeout(toastTimeout); toastTimeout = setTimeout(() => toast.classList.remove('show'), 3500); } function checkAchievements() { let newlyUnlocked = false; achievementsList.forEach(ach => { if (!state.unlockedAchievements.includes(ach.id) && ach.check(state)) { state.unlockedAchievements.push(ach.id); newlyUnlocked = true; playSound('victory'); showAchievementToast(ach); } }); if (newlyUnlocked) { saveGame(); if (state.activeTab === 'achievements') renderAchievements(); } } const canvas = document.getElementById('bg-canvas'); const ctx = canvas.getContext('2d'); let particles = []; function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; } window.addEventListener('resize', resizeCanvas); resizeCanvas(); for (let i = 0; i < 45; i++) { particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: 1.5 + Math.random() * 3, vx: (Math.random() - 0.5) * 0.6, vy: -0.3 - Math.random() * 0.7, alpha: 0.2 + Math.random() * 0.5 }); } function animateBg() { ctx.clearRect(0, 0, canvas.width, canvas.height); const skin = getActiveSkin(); particles.forEach(p => { if (!isPaused) { p.x += p.vx; p.y += p.vy; if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; } } ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = state.rageMode ? '#ef4444' : skin.accent; ctx.globalAlpha = p.alpha; ctx.fill(); ctx.globalAlpha = 1; }); requestAnimationFrame(animateBg); } const cursorEl = document.getElementById('symbiote-cursor'); let lastTrailTime = 0; document.addEventListener('mousemove', (e) => { cursorEl.style.left = \){e.clientX}px;
+cursorEl.style.top = \({e.clientY}px; const now = Date.now(); if (now - lastTrailTime > 28) { lastTrailTime = now; const skin = getActiveSkin(); const trail = document.createElement('div'); trail.className = 'cursor-trail'; trail.style.left = \){e.clientX}px;
+trail.style.top = \({e.clientY}px; trail.style.background = state.rageMode ? '#ef4444' : skin.accent; document.body.appendChild(trail); setTimeout(() => trail.remove(), 450); } }); document.addEventListener('mousedown', () => cursorEl.classList.add('clicking')); document.addEventListener('mouseup', () => cursorEl.classList.remove('clicking')); function triggerFlash(color = 'rgba(255,255,255,0.45)') { const flash = document.getElementById('screen-flash'); flash.style.background = color; flash.style.opacity = '1'; setTimeout(() => { flash.style.opacity = '0'; }, 70); } function triggerShake() { const arena = document.getElementById('arena'); arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake'); } function spawnClickEffects(x, y, arenaRect, isRage, isBoss) { const arena = document.getElementById('arena'); const relX = x - arenaRect.left; const relY = y - arenaRect.top; const skin = getActiveSkin(); const wave = document.createElement('div'); wave.className = 'shockwave'; wave.style.borderColor = (isRage \vert{}\vert{} isBoss) ? '#ef4444' : skin.accent; wave.style.left = \){relX}px;
+wave.style.top = \({relY}px; arena.appendChild(wave); setTimeout(() => wave.remove(), 550); const colors = isBoss ? ['#ef4444', '#fca5a5', '#991b1b'] : skin.splat; for (let i = 0; i < 8; i++) { const drop = document.createElement('div'); drop.className = 'slime-drop'; const angle = (Math.PI * 2 * i) / 8 + (Math.random() * 0.4); const dist = 45 + Math.random() * 55; drop.style.setProperty('--dx', \){Math.cos(angle) * dist}px);
+drop.style.setProperty('--dy', \({Math.sin(angle) * dist}px); drop.style.left = \){relX}px;
+drop.style.top = \({relY}px; drop.style.background = colors[i % colors.length]; drop.style.boxShadow = 0 0 6px \){colors[0]};
+arena.appendChild(drop);
+setTimeout(() => drop.remove(), 650);
+}
+}
+/* Сохранение / Загрузка / Экспорт / Импорт */
+function getSaveObject() {
+return {
+biomass: state.biomass,
+totalBiomass: state.totalBiomass,
+totalClicks: state.totalClicks,
+snacksEaten: state.snacksEaten,
+knullGenes: state.knullGenes,
+rebirthCount: state.rebirthCount,
+currentSkin: state.currentSkin,
+unlockedAchievements: state.unlockedAchievements,
+defeatedBosses: state.defeatedBosses,
+levels: state.upgrades.map(u => u.level)
+};
+}
+function applySaveObject(p) {
+state.biomass = Number(p.biomass) || 0;
+state.totalBiomass = Number(p.totalBiomass) || 0;
+state.totalClicks = Number(p.totalClicks) || 0;
+state.snacksEaten = Number(p.snacksEaten) || 0;
+state.knullGenes = Number(p.knullGenes) || 0;
+state.rebirthCount = Number(p.rebirthCount) || 0;
+state.currentSkin = skinsConfig[p.currentSkin] ? p.currentSkin : 'venom';
+state.unlockedAchievements = Array.isArray(p.unlockedAchievements) ? p.unlockedAchievements : [];
+state.defeatedBosses = Array.isArray(p.defeatedBosses) ? p.defeatedBosses : [];
+if (Array.isArray(p.levels)) {
+state.upgrades.forEach((u, i) => {
+u.level = Number(p.levels[i]) || 0;
+});
+}
+recalcStats();
+}
+const saved = localStorage.getItem(SAVE_KEY);
+if (saved) {
+try {
+applySaveObject(JSON.parse(saved));
+} catch (e) {}
+}
+function saveGame() {
+localStorage.setItem(SAVE_KEY, JSON.stringify(getSaveObject()));
+}
+/* Экспорт в JSON-файл /
+document.getElementById('export-btn').addEventListener('click', () => {
+saveGame();
+const dataStr = JSON.stringify(getSaveObject(), null, 2);
+const blob = new Blob([dataStr], { type: 'application/json' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = venom_save_\({new Date().toISOString().slice(0, 10)}.json; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); document.getElementById('quote-text').textContent = '«Прогресс симбиота экспортирован в файл!»'; }); / Импорт из JSON-файла */ const importInput = document.getElementById('import-file-input'); document.getElementById('import-btn').addEventListener('click', () => { importInput.click(); }); importInput.addEventListener('change', (e) => { const file = e.target.files [0]; if (!file) return; const reader = new FileReader(); reader.onload = (ev) => { try { const parsed = JSON.parse(ev.target.result); if (typeof parsed.biomass === 'undefined') throw new Error('Неверный формат'); if (state.activeBoss) endBossFight(false); applySaveObject(parsed); applySkin(state.currentSkin); saveGame(); renderCurrentTab(); updateUI(); playSound('victory'); triggerFlash('rgba(16, 185, 129, 0.45)'); document.getElementById('quote-text').textContent = '«Сохранение успешно загружено! Мы снова в деле!»'; } catch (err) { alert('Ошибка при чтении файла сохранения. Убедитесь, что выбран правильный .json файл.'); } importInput.value = ''; }; reader.readAsText(file); }); function getPrestigeMultiplier() { return 1 + (state.knullGenes * 0.5); } function getUpgradeCost(u) { return Math.floor(u.baseCost * Math.pow(u.costMult, u.level)); } function recalcStats() { let baseCpc = 1, baseCps = 0; state.upgrades.forEach(u => { if (u.type === 'cpc') baseCpc += u.level * u.power; if (u.type === 'cps') baseCps += u.level * u.power; if (u.type === 'both') { baseCpc += u.level * u.power; baseCps += u.level * u.power; } }); const pMult = getPrestigeMultiplier(); const skin = getActiveSkin(); let skinCpcMult = 1; let skinCpsMult = 1; if (skin.bonusType === 'cps') skinCpsMult += skin.bonusVal; if (skin.bonusType === 'all' \vert{}\vert{} skin.bonusType === 'knull_god') { skinCpcMult += skin.bonusVal; skinCpsMult += skin.bonusVal; } state.cpc = Math.max(1, Math.floor(baseCpc * pMult * skinCpcMult)); state.cps = Math.floor(baseCps * pMult * skinCpsMult); } function formatNum(num) { if (num >= 1e9) return (num / 1e9).toFixed(2) + 'B'; if (num >= 1e6) return (num / 1e6).toFixed(2) + 'M'; if (num >= 1e3) return (num / 1e3).toFixed(1) + 'K'; return Math.floor(num).toString(); } document.querySelectorAll('.tab-btn').forEach(btn => { btn.addEventListener('click', () => { document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); state.activeTab = btn.getAttribute('data-tab'); ['upgrades', 'bosses', 'skins', 'achievements', 'prestige'].forEach(t => { document.getElementById(tab-\){t}).style.display = state.activeTab === t ? 'flex' : 'none';
+});
+renderCurrentTab();
+});
+});
+function renderCurrentTab() {
+if (state.activeTab === 'upgrades') renderUpgrades();
+if (state.activeTab === 'bosses') renderBosses();
+if (state.activeTab === 'skins') renderSkins();
+if (state.activeTab === 'achievements') renderAchievements();
+if (state.activeTab === 'prestige') renderPrestige();
+}
+function buyMaxUpgrades() {
+if (isPaused) return;
+let boughtCount = 0;
+let boughtSomething = true;
+while (boughtSomething) {
+boughtSomething = false;
+let cheapestIdx = -1;
+let minCost = Infinity;
+state.upgrades.forEach((u, idx) => {
+const cost = getUpgradeCost(u);
+if (state.biomass >= cost && cost < minCost) {
+minCost = cost;
+cheapestIdx = idx;
+}
+});
+
+if (cheapestIdx !== -1) {
+state.biomass -= minCost;
+state.upgrades[cheapestIdx].level++;
+boughtCount++;
+boughtSomething = true;
+}
+}
+if (boughtCount > 0) {
+recalcStats();
+playSound('buy');
+triggerFlash('rgba(139, 92, 246, 0.35)');
+document.getElementById('quote-text').textContent = «МОЩЬ РАСТЁТ! Куплено улучшений: +\({boughtCount}!»; saveGame(); renderUpgrades(); updateUI(); } } /* Вкладка 1: Мутации */ function renderUpgrades() { const container = document.getElementById('tab-upgrades'); container.innerHTML = ''; const canBuyAny = state.upgrades.some(u => state.biomass >= getUpgradeCost(u)); const maxBtn = document.createElement('button'); maxBtn.className = 'buy-max-btn'; maxBtn.id = 'buy-max-btn'; maxBtn.disabled = !canBuyAny; maxBtn.textContent = '⚡ КУПИТЬ МАКСИМУМ МУТАЦИЙ'; maxBtn.addEventListener('click', buyMaxUpgrades); container.appendChild(maxBtn); state.upgrades.forEach((u) => { const cost = getUpgradeCost(u); const canBuy = state.biomass >= cost; const item = document.createElement('div'); item.className = upgrade-item \){canBuy ? '' : 'locked'};
+item.innerHTML = `
+${u.icon}
+${u.name}
+${u.desc}
+${formatNum(cost)} 🧬
+Ур. ${u.level}
+`;
+item.addEventListener('click', () => {
+if (isPaused || state.biomass < cost) return;
+state.biomass -= cost;
+u.level++;
+recalcStats();
+playSound('buy');
+triggerFlash('rgba(139, 92, 246, 0.25)');
+updateUI();
+renderUpgrades();
+saveGame();
+});
+container.appendChild(item);
+});
+}
+/* Вкладка 2: Боссы */
+function renderBosses() {
+const container = document.getElementById('tab-bosses');
+container.innerHTML = '';
+bossesList.forEach(b => {
+const isDefeated = state.defeatedBosses.includes(b.id);
+const isUnlocked = state.totalBiomass >= b.reqTotal || isDefeated;
+const isFightingThis = state.activeBoss && state.activeBoss.id === b.id;
+const card = document.createElement('div');
+card.className = `boss-card \${isDefeated ? 'defeated' : ''}`;
+card.innerHTML = `
+${b.icon}
+b.name {isDefeated ? '✅' : ''}
+${b.desc}
+HP: ${formatNum(b.hp)} | Награда: +${formatNum(b.reward)} 🧬
+${skin.name}
+${skin.desc}
+⚡ ${skin.bonusText}
+${unlocked ? '✅ Доступно' : lockText}
+Открыто достижений: unlockedCount / {achievementsList.length}
+`;
+achievementsList.forEach(ach => {
+const isUnlocked = state.unlockedAchievements.includes(ach.id);
+const card = document.createElement('div');
+card.className = ach-card \${isUnlocked ? 'unlocked' : ''};
+card.innerHTML = `
+${isUnlocked ? ach.icon : '🔒'}
+${ach.name}
+${ach.desc}
+${isUnlocked ? 'ГОТОВО' : 'В ПРОЦЕССЕ'}
+`;
+container.appendChild(card);
+});
+}
+function startBossFight(bossTemplate) {
+state.activeBoss = {
+id: bossTemplate.id, name: bossTemplate.name, icon: bossTemplate.icon,
+maxHp: bossTemplate.hp, hp: bossTemplate.hp, timeLeft: 20.0, reward: bossTemplate.reward
+};
+triggerFlash('rgba(239, 68, 68, 0.45)');
+triggerShake();
+document.getElementById('arena').classList.add('boss-active');
+document.getElementById('boss-hud').style.display = 'block';
+document.getElementById('boss-hud-name').textContent = ⚔️ БОСС: \({bossTemplate.name.toUpperCase()}; document.getElementById('venom-svg').style.display = 'none'; const avatar = document.getElementById('boss-avatar'); avatar.textContent = bossTemplate.icon; avatar.style.display = 'block'; document.getElementById('quote-text').textContent = «\){bossTemplate.name} бросил вызов! Кликай изо всех сил за 20 секунд!»;
+renderBosses();
+updateUI();
+}
+function endBossFight(won) {
+const boss = state.activeBoss;
+if (!boss) return;
+document.getElementById('arena').classList.remove('boss-active');
+document.getElementById('boss-hud').style.display = 'none';
+document.getElementById('venom-svg').style.display = 'block';
+document.getElementById('boss-avatar').style.display = 'none';
+if (won) {
+playSound('victory');
+triggerFlash('rgba(16, 185, 129, 0.5)');
+triggerShake();
+state.biomass += boss.reward;
+state.totalBiomass += boss.reward;
+const firstTimeKnull = boss.id === 'knull' && !state.defeatedBosses.includes('knull');
+if (!state.defeatedBosses.includes(boss.id)) state.defeatedBosses.push(boss.id);
+document.getElementById('quote-text').textContent = firstTimeKnull
+? `«НАЛЛ ПОВЕРЖЕН! Открыт секретный скин 👑 Король в чёрном! (+\({formatNum(boss.reward)} 🧬)»` : `«ПОБЕДА! \){boss.name} повержен! Награда: +\({formatNum(boss.reward)} 🧬!»`; checkAchievements(); } else { document.getElementById('quote-text').textContent = `«Время вышло! \){boss.name} ушёл. Прокачай силу клика и попробуй снова!»`;
+}
+state.activeBoss = null;
+saveGame();
+renderCurrentTab();
+updateUI();
+}
+/* Вкладка 5: Престиж */
+function renderPrestige() {
+const container = document.getElementById('tab-prestige');
+const genesToEarn = Math.floor(state.biomass / PRESTIGE_REQ);
+const currentBonus = state.knullGenes * 50;
+const nextBonus = (state.knullGenes + genesToEarn) * 50;
+container.innerHTML = `
